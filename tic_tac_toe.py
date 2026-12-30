@@ -1,5 +1,5 @@
 from PyQt5.QtWidgets import QApplication, QMainWindow, QPushButton, QGridLayout, QWidget, QLabel, QMessageBox, QInputDialog
-from PyQt5.QtGui import QFont, QIcon
+from PyQt5.QtGui import QFont
 from PyQt5.QtCore import QSize, Qt
 import sys
 import random
@@ -9,7 +9,6 @@ class TicTacToe(QMainWindow):
         QMainWindow.__init__(self)
         self.setMinimumSize(QSize(300, 300))    
         self.setWindowTitle("Tic Tac Toe") 
-        self.setWindowIcon(QIcon('icon.png'))  # Set the path to your icon file
         self.current_player = 'X'
         self.board = [' ']*9
         self.buttons = []
@@ -89,25 +88,30 @@ class TicTacToe(QMainWindow):
         possible_moves = [i for i, x in enumerate(self.board) if x == ' ']
         if self.difficulty == 'hard':
             # AI strategy: win > block > random
-            for move in possible_moves:
-                self.board[move] = 'O'
-                if self.check_win():
-                    self.board[move] = ' '
-                    break
-                self.board[move] = 'X'
-                if self.check_win():
-                    self.board[move] = ' '
-                    break
-                self.board[move] = ' '
-            else:
+            move = self.winning_move('O')
+            if move is None:
+                move = self.winning_move('X')
+            if move is None:
                 move = random.choice(possible_moves)
         else:
             move = random.choice(possible_moves)
         self.click(move)
 
-    def check_win(self):
+    def winning_move(self, player):
+        """Return a free cell that wins the game for this player, or None."""
+        for i in range(9):
+            if self.board[i] == ' ':
+                self.board[i] = player
+                wins = self.check_win(player)
+                self.board[i] = ' '
+                if wins:
+                    return i
+        return None
+
+    def check_win(self, player=None):
+        player = player or self.current_player
         win_conditions = [(0,1,2), (3,4,5), (6,7,8), (0,3,6), (1,4,7), (2,5,8), (0,4,8), (2,4,6)]
-        return any(self.board[i]==self.board[j]==self.board[k]==self.current_player for i,j,k in win_conditions)
+        return any(self.board[i]==self.board[j]==self.board[k]==player for i,j,k in win_conditions)
 
     def reset(self):
         self.board = [' ']*9
